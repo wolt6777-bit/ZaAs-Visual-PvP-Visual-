@@ -8,7 +8,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Collection;
 
 /**
  * HUD z referencji: górny pasek (FPS, koordynaty), kafelek gracza z HP,
@@ -72,8 +77,28 @@ public final class ZaAsHud {
 		// Prawa kolumna: CoolDowns, Potions, HotKeys
 		int rx = x + leftW + 8;
 		int rw = 96;
+
+		// CoolDowns: procent cooldownu przedmiotu w ręce
 		panel(g, rx, top, rw, 22, "CoolDowns", font);
+		ItemStack held = player.getMainHandItem();
+		float partial = tickCounter.getGameTimeDeltaPartialTick(false);
+		if (!held.isEmpty() && player.getCooldowns().isOnCooldown(held)) {
+			float percent = player.getCooldowns().getCooldownPercent(held, partial);
+			String cd = Math.round((1.0F - percent) * 100) + "%";
+			g.drawString(font, cd, rx + rw - font.width(cd) - 6, top + 6, TEXT, false);
+		}
+
+		// Potions: pierwszy aktywny efekt i czas (+N, jeśli jest więcej)
 		panel(g, rx, top + 26, rw, 22, "Potions", font);
+		Collection<MobEffectInstance> effects = player.getActiveEffects();
+		if (!effects.isEmpty()) {
+			MobEffectInstance first = effects.iterator().next();
+			String name = Component.translatable(first.getEffect().value().getDescriptionId()).getString();
+			int secs = first.getDuration() / 20;
+			String pot = name + " " + secs + "s" + (effects.size() > 1 ? " +" + (effects.size() - 1) : "");
+			g.drawString(font, pot, rx + 6, top + 32, MUTED, false);
+		}
+
 		panel(g, rx, top + 52, rw, 22, "HotKeys", font);
 	}
 
