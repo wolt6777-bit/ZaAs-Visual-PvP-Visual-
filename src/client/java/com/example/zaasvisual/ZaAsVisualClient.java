@@ -8,7 +8,8 @@ import net.minecraft.util.RandomSource;
 public class ZaAsVisualClient implements ClientModInitializer {
 	// Czerwony kolor z referencji (ARGB bez alfa)
 	private static final int SKY_RED = 0xFF2A2A;
-	private static final int SPAWNS_PER_TICK = 2;
+	private static final int SPAWNS_PER_TICK = 4;
+	private static final float SPARK_SCALE = 1.5F;
 
 	@Override
 	public void onInitializeClient() {
@@ -20,7 +21,7 @@ public class ZaAsVisualClient implements ClientModInitializer {
 			}
 
 			RandomSource random = client.level.random;
-			DustParticleOptions dust = new DustParticleOptions(SKY_RED, 1.0F);
+			DustParticleOptions dust = new DustParticleOptions(SKY_RED, SPARK_SCALE);
 
 			// Czerwone drobinki unoszące się nad graczem, jak na niebie z referencji
 			for (int i = 0; i < SPAWNS_PER_TICK; i++) {
