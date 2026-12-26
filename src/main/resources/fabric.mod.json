@@ -1,15 +1,15 @@
 {
 	"schemaVersion": 1,
-	"id": "visualsmod",
+	"id": "zaasvisual",
 	"version": "${version}",
-	"name": "Visuals Mod",
-	"description": "Client-side visual effects (particles).",
+	"name": "ZaAs Visual",
+	"description": "PvP visual effects.",
 	"authors": [],
 	"license": "CC0-1.0",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"com.example.visualsmod.VisualsModClient"
+			"com.example.zaasvisual.ZaAsVisualClient"
 		]
 	},
 	"depends": {
