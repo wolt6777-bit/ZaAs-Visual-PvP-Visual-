@@ -12,6 +12,8 @@ public class ZaAsVisualClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ZaAsHud.register();
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.level == null || client.player == null) {
 				return;
