@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * HUD PvP w stylu referencji: ciemne panele z nagłówkiem, górny pasek z FPS i koordynatami,
- * kafelek gracza z HP, siatka ekwipunku, cooldown, aktywne efekty i podpowiedzi klawiszy.
+ * Kompaktowy HUD PvP: ciemne panele z nagłówkiem, pasek górny z FPS i koordynatami,
+ * pasek szybki, kafelek gracza z HP, cooldown, aktywne efekty i klawisze.
  */
 public final class ZaAsHud {
 	// Paleta
@@ -34,14 +34,16 @@ public final class ZaAsHud {
 	private static final int CD_FILL = 0xFF4AA8E2;
 	private static final int POTION_TEXT = 0xFFB56BFF;
 
-	// Układ
-	private static final int X = 8;
-	private static final int Y = 8;
-	private static final int HEADER_H = 14;
-	private static final int LEFT_W = 176;
-	private static final int RIGHT_X = X + LEFT_W + 8;
-	private static final int RIGHT_W = 128;
-	private static final int ROW_Y = Y + 22;
+	// Układ (kompaktowy)
+	private static final int X = 6;
+	private static final int Y = 6;
+	private static final int TOP_H = 14;
+	private static final int HEADER_H = 11;
+	private static final int LINE_H = 9;
+	private static final int LEFT_W = 9 * 18 + 8;
+	private static final int RIGHT_X = X + LEFT_W + 6;
+	private static final int RIGHT_W = 96;
+	private static final int ROW_Y = Y + TOP_H + 4;
 
 	private ZaAsHud() {
 	}
@@ -64,80 +66,77 @@ public final class ZaAsHud {
 
 		drawTopBar(g, font, mc, player);
 
-		// Lewa kolumna: ekwipunek, kafelek gracza
-		int invH = HEADER_H + 4 + 4 * 18 + 4;
-		drawPanel(g, font, X, ROW_Y, LEFT_W, invH, "Inventory");
-		drawInventory(g, font, player, X + 6, ROW_Y + HEADER_H + 4);
+		// Lewa kolumna: pasek szybki, kafelek gracza
+		int hotbarH = HEADER_H + 3 + 18 + 3;
+		drawPanel(g, font, X, ROW_Y, LEFT_W, hotbarH, "Hotbar");
+		drawHotbar(g, font, player, X + 4, ROW_Y + HEADER_H + 3);
 
-		int cardY = ROW_Y + invH + 6;
-		drawPlayerCard(g, font, player, X, cardY, LEFT_W, 46);
+		int cardY = ROW_Y + hotbarH + 4;
+		drawPlayerCard(g, font, player, X, cardY, LEFT_W, 32);
 
 		// Prawa kolumna: cooldown, efekty, klawisze
-		int rightY = ROW_Y;
-		int cdH = 46;
-		drawCooldown(g, font, player, tickCounter, RIGHT_X, rightY, RIGHT_W, cdH);
+		int y = ROW_Y;
+		int cdH = 30;
+		drawCooldown(g, font, player, tickCounter, RIGHT_X, y, RIGHT_W, cdH);
 
-		rightY += cdH + 6;
-		int potH = HEADER_H + 6 + 3 * 10 + 4;
-		drawPotions(g, font, player, RIGHT_X, rightY, RIGHT_W, potH);
+		y += cdH + 4;
+		int potH = HEADER_H + 4 + 2 * LINE_H + 3;
+		drawPotions(g, font, player, RIGHT_X, y, RIGHT_W, potH);
 
-		rightY += potH + 6;
-		int hkH = HEADER_H + 6 + 3 * 10 + 4;
-		drawHotKeys(g, font, mc, RIGHT_X, rightY, RIGHT_W, hkH);
+		y += potH + 4;
+		int hkH = HEADER_H + 4 + 3 * LINE_H + 3;
+		drawHotKeys(g, font, mc, RIGHT_X, y, RIGHT_W, hkH);
 	}
 
 	private static void drawTopBar(GuiGraphics g, Font font, Minecraft mc, LocalPlayer player) {
+		String name = "ZaAs Visual";
 		String fps = mc.getFps() + " FPS";
 		String coords = player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();
-		int w = 12 + font.width("ZaAs Visual") + 10 + font.width(fps) + 10 + font.width(coords) + 6;
-		drawPanelBase(g, X, Y, w, 18);
-		g.fill(X, Y, X + 2, Y + 18, ACCENT);
+		int w = 8 + font.width(name) + 8 + font.width(fps) + 8 + font.width(coords) + 8;
 
-		int tx = X + 8;
-		int ty = Y + 5;
-		g.drawString(font, "ZaAs Visual", tx, ty, ACCENT, false);
-		tx += font.width("ZaAs Visual") + 10;
+		drawPanelBase(g, X, Y, w, TOP_H);
+		g.fill(X, Y, X + 2, Y + TOP_H, ACCENT);
+
+		int tx = X + 6;
+		int ty = Y + 3;
+		g.drawString(font, name, tx, ty, ACCENT, false);
+		tx += font.width(name) + 4;
 		g.drawString(font, "|", tx, ty, PANEL_BORDER, false);
-		tx += 10;
+		tx += 6;
 		g.drawString(font, fps, tx, ty, TEXT, false);
-		tx += font.width(fps) + 10;
+		tx += font.width(fps) + 6;
 		g.drawString(font, "|", tx, ty, PANEL_BORDER, false);
-		tx += 10;
+		tx += 6;
 		g.drawString(font, coords, tx, ty, MUTED, false);
 	}
 
-	private static void drawInventory(GuiGraphics g, Font font, LocalPlayer player, int sx, int sy) {
-		// Wiersze 0–2: główny ekwipunek (9–35), wiersz 3: pasek szybki (0–8)
-		for (int row = 0; row < 4; row++) {
-			for (int col = 0; col < 9; col++) {
-				int slot = row < 3 ? 9 + row * 9 + col : col;
-				int px = sx + col * 18;
-				int py = sy + row * 18;
-				g.fill(px, py, px + 16, py + 16, SLOT_BG);
-				ItemStack stack = player.getInventory().getItem(slot);
-				if (!stack.isEmpty()) {
-					g.renderItem(stack, px, py);
-					g.renderItemDecorations(font, stack, px, py);
-				}
+	private static void drawHotbar(GuiGraphics g, Font font, LocalPlayer player, int sx, int sy) {
+		for (int slot = 0; slot < 9; slot++) {
+			int px = sx + slot * 18;
+			g.fill(px, sy, px + 16, sy + 16, SLOT_BG);
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (!stack.isEmpty()) {
+				g.renderItem(stack, px, sy);
+				g.renderItemDecorations(font, stack, px, sy);
 			}
 		}
 	}
 
 	private static void drawPlayerCard(GuiGraphics g, Font font, LocalPlayer player, int x, int y, int w, int h) {
 		drawPanelBase(g, x, y, w, h);
-		PlayerFaceRenderer.draw(g, player.getSkin(), x + 7, y + 7, 32);
+		PlayerFaceRenderer.draw(g, player.getSkin(), x + 5, y + 5, 22);
 
-		int tx = x + 46;
-		g.drawString(font, player.getName().getString(), tx, y + 8, TEXT, false);
+		int tx = x + 31;
+		g.drawString(font, player.getName().getString(), tx, y + 5, TEXT, false);
 
 		float hp = player.getHealth();
 		float maxHp = player.getMaxHealth();
-		g.drawString(font, "HP " + Math.round(hp) + " / " + Math.round(maxHp), tx, y + 19, MUTED, false);
+		g.drawString(font, "HP " + Math.round(hp), tx, y + 15, MUTED, false);
 
-		int barW = w - (tx - x) - 8;
+		int barW = w - (tx - x) - 6;
 		int filled = (int) (barW * Math.min(1.0F, hp / maxHp));
-		g.fill(tx, y + 33, tx + barW, y + 39, BAR_BG);
-		g.fill(tx, y + 33, tx + filled, y + 39, HP_FILL);
+		g.fill(tx, y + h - 6, tx + barW, y + h - 3, BAR_BG);
+		g.fill(tx, y + h - 6, tx + filled, y + h - 3, HP_FILL);
 	}
 
 	private static void drawCooldown(GuiGraphics g, Font font, LocalPlayer player, DeltaTracker tickCounter,
@@ -146,17 +145,17 @@ public final class ZaAsHud {
 		ItemStack held = player.getMainHandItem();
 		float partial = tickCounter.getGameTimeDeltaPartialTick(false);
 
+		int ty = y + HEADER_H + 4;
 		if (!held.isEmpty() && player.getCooldowns().isOnCooldown(held)) {
 			float remaining = player.getCooldowns().getCooldownPercent(held, partial);
-			float ready = 1.0F - remaining;
-			String name = font.plainSubstrByWidth(held.getHoverName().getString(), w - 12);
-			g.drawString(font, name, x + 6, y + HEADER_H + 6, TEXT, false);
-			int barW = w - 12;
-			int filled = (int) (barW * Math.max(0.0F, Math.min(1.0F, ready)));
-			g.fill(x + 6, y + h - 10, x + 6 + barW, y + h - 6, BAR_BG);
-			g.fill(x + 6, y + h - 10, x + 6 + filled, y + h - 6, CD_FILL);
+			float ready = Math.max(0.0F, Math.min(1.0F, 1.0F - remaining));
+			g.drawString(font, font.plainSubstrByWidth(held.getHoverName().getString(), w - 10), x + 5, ty, TEXT, false);
+			int barW = w - 10;
+			int filled = (int) (barW * ready);
+			g.fill(x + 5, y + h - 6, x + 5 + barW, y + h - 3, BAR_BG);
+			g.fill(x + 5, y + h - 6, x + 5 + filled, y + h - 3, CD_FILL);
 		} else {
-			g.drawString(font, "Ready", x + 6, y + HEADER_H + 6, MUTED, false);
+			g.drawString(font, "Ready", x + 5, ty, MUTED, false);
 		}
 	}
 
@@ -164,41 +163,43 @@ public final class ZaAsHud {
 		drawPanel(g, font, x, y, w, h, "Potions");
 		List<String> lines = new ArrayList<>();
 		for (MobEffectInstance effect : player.getActiveEffects()) {
-			if (lines.size() == 3) {
+			if (lines.size() == 2) {
 				break;
 			}
 			String name = Component.translatable(effect.getEffect().value().getDescriptionId()).getString();
 			int secs = effect.getDuration() / 20;
-			lines.add(font.plainSubstrByWidth(name, w - 50) + "  " + secs + "s");
+			lines.add(font.plainSubstrByWidth(name, w - 34) + " " + secs + "s");
 		}
+		int ty = y + HEADER_H + 4;
 		if (lines.isEmpty()) {
-			g.drawString(font, "None", x + 6, y + HEADER_H + 6, MUTED, false);
+			g.drawString(font, "None", x + 5, ty, MUTED, false);
 			return;
 		}
 		for (int i = 0; i < lines.size(); i++) {
-			g.drawString(font, lines.get(i), x + 6, y + HEADER_H + 6 + i * 10, POTION_TEXT, false);
+			g.drawString(font, lines.get(i), x + 5, ty + i * LINE_H, POTION_TEXT, false);
 		}
 	}
 
 	private static void drawHotKeys(GuiGraphics g, Font font, Minecraft mc, int x, int y, int w, int h) {
 		drawPanel(g, font, x, y, w, h, "HotKeys");
 		String[] labels = {
-				"Drop: " + mc.options.keyDrop.getTranslatedKeyMessage().getString(),
-				"Inventory: " + mc.options.keyInventory.getTranslatedKeyMessage().getString(),
-				"Swap hands: " + mc.options.keySwapOffhand.getTranslatedKeyMessage().getString()
+				"Drop " + mc.options.keyDrop.getTranslatedKeyMessage().getString(),
+				"Inv " + mc.options.keyInventory.getTranslatedKeyMessage().getString(),
+				"Swap " + mc.options.keySwapOffhand.getTranslatedKeyMessage().getString()
 		};
+		int ty = y + HEADER_H + 4;
 		for (int i = 0; i < labels.length; i++) {
-			g.drawString(font, font.plainSubstrByWidth(labels[i], w - 12), x + 6, y + HEADER_H + 6 + i * 10, MUTED, false);
+			g.drawString(font, font.plainSubstrByWidth(labels[i], w - 10), x + 5, ty + i * LINE_H, MUTED, false);
 		}
 	}
 
-	/** Panel z nagłówkiem i akcentem. */
+	/** Panel z cienkim nagłówkiem i akcentem. */
 	private static void drawPanel(GuiGraphics g, Font font, int x, int y, int w, int h, String title) {
 		drawPanelBase(g, x, y, w, h);
 		g.fill(x + 1, y + 1, x + w - 1, y + HEADER_H, HEADER_BG);
 		g.fill(x, y, x + 2, y + HEADER_H, ACCENT);
 		g.fill(x + 1, y + HEADER_H, x + w - 1, y + HEADER_H + 1, PANEL_BORDER);
-		g.drawString(font, title, x + 6, y + 3, TEXT, false);
+		g.drawString(font, title, x + 5, y + 2, TEXT, false);
 	}
 
 	/** Samo tło i ramka, bez nagłówka. */
