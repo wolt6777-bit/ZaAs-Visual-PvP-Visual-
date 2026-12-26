@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,7 +33,7 @@ public final class ZaAsHud {
 	public static void register() {
 		HudElementRegistry.attachElementBefore(
 				VanillaHudElements.CHAT,
-				ResourceLocation.fromNamespaceAndPath("zaasvisual", "hud"),
+				Identifier.fromNamespaceAndPath("zaasvisual", "hud"),
 				ZaAsHud::render
 		);
 	}
