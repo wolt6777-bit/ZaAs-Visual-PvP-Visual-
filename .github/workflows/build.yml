@@ -12,11 +12,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      # Gradle + Loom 1.20 działają tylko na JVM 25. Sam mod nadal kompilujemy do Javy 21 (build.gradle).
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Make gradlew executable
         run: chmod +x gradlew
