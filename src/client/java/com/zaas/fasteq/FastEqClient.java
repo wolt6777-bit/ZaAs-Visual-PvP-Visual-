@@ -1,4 +1,4 @@
-package com.zaas.eq;
+package com.zaas.fasteq;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -8,17 +8,17 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-public final class ZaAsEqClient implements ClientModInitializer {
+public final class FastEqClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EqLayout layout = EqLayout.load();
 		EqSorter sorter = new EqSorter(layout);
 
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("zaas_eq", "main"));
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("fasteq_zas", "main"));
 		KeyMapping openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-				"key.zaas_eq.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+				"key.fasteq_zas.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
 		KeyMapping sortKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-				"key.zaas_eq.sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
+				"key.fasteq_zas.sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openKey.consumeClick()) {

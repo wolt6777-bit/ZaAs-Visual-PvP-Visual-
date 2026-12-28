@@ -1,4 +1,4 @@
-package com.zaas.eq;
+package com.zaas.fasteq;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
@@ -48,7 +48,7 @@ public final class EqScreen extends Screen {
 	private int paletteY;
 
 	public EqScreen(EqLayout layout, KeyMapping openKey) {
-		super(Component.literal("ZaAs_eq"));
+		super(Component.literal("fasteq_Zas"));
 		this.layout = layout;
 		this.openKey = openKey;
 	}
@@ -166,7 +166,7 @@ public final class EqScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
 		g.fill(paletteX - 6, top - 4, paletteX + COLS * CELL + 6, paletteY + ROWS * CELL + 2, PANEL_BG);
-		g.drawCenteredString(font, "ZaAs_eq: ułóż swój wzór", width / 2, top, TEXT);
+		g.drawCenteredString(font, "fasteq_Zas: ułóż swój wzór", width / 2, top, TEXT);
 
 		EqItem hovered = null;
 		for (int slot = EqLayout.FIRST; slot <= EqLayout.OFFHAND; slot++) {

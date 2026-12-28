@@ -1,4 +1,4 @@
-package com.zaas.eq;
+package com.zaas.fasteq;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,7 +39,7 @@ public final class EqSorter {
 			return;
 		}
 		if (layout.isEmpty()) {
-			player.displayClientMessage(Component.literal("ZaAs_eq: wzór jest pusty"), true);
+			player.displayClientMessage(Component.literal("fasteq_Zas: wzór jest pusty"), true);
 			return;
 		}
 		done.clear();

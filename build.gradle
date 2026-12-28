@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"zaas_eq" {
+		"fasteq_zas" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

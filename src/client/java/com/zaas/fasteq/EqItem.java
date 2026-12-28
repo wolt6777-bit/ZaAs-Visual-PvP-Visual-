@@ -1,4 +1,4 @@
-package com.zaas.eq;
+package com.zaas.fasteq;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;

@@ -1,4 +1,4 @@
-package com.zaas.eq;
+package com.zaas.fasteq;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -14,14 +14,14 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Wzór eq, zapisywany w config/zaas_eq.json. Numery slotów jak w InventoryMenu. */
+/** Wzór eq, zapisywany w config/fasteq_zas.json. Numery slotów jak w InventoryMenu. */
 public final class EqLayout {
 	/** 9-35 plecak, 36-44 hotbar, 45 druga ręka. */
 	public static final int FIRST = 9;
 	public static final int HOTBAR = 36;
 	public static final int OFFHAND = 45;
 
-	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("zaas_eq.json");
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("fasteq_zas.json");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private final Map<Integer, EqItem> slots = new TreeMap<>();
@@ -58,7 +58,7 @@ public final class EqLayout {
 				layout.slots.putAll(saved);
 			}
 		} catch (IOException | JsonParseException e) {
-			System.err.println("[ZaAs_eq] Nie mogę wczytać wzoru: " + e.getMessage());
+			System.err.println("[fasteq_Zas] Nie mogę wczytać wzoru: " + e.getMessage());
 		}
 		return layout;
 	}
@@ -67,7 +67,7 @@ public final class EqLayout {
 		try (Writer writer = Files.newBufferedWriter(FILE)) {
 			GSON.toJson(slots, writer);
 		} catch (IOException e) {
-			System.err.println("[ZaAs_eq] Nie mogę zapisać wzoru: " + e.getMessage());
+			System.err.println("[fasteq_Zas] Nie mogę zapisać wzoru: " + e.getMessage());
 		}
 	}
 }
