@@ -11,6 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ import java.util.List;
 
 /**
  * Kompaktowy HUD PvP: ciemne panele z nagłówkiem, pasek górny z FPS i koordynatami,
- * pasek szybki, kafelek gracza z HP, cooldown, aktywne efekty i klawisze.
+ * pasek szybki, kafelek gracza z HP, ekwipunek, cooldown, aktywne efekty i klawisze.
  */
 public final class ZaAsHud {
 	// Paleta
@@ -74,6 +75,11 @@ public final class ZaAsHud {
 		int cardY = ROW_Y + hotbarH + 4;
 		drawPlayerCard(g, font, player, X, cardY, LEFT_W, 32);
 
+		int eqY = cardY + 32 + 4;
+		int eqH = HEADER_H + 3 + 3 * 18 + 4 + 16 + LINE_H + 2;
+		drawPanel(g, font, X, eqY, LEFT_W, eqH, "ZaAs_eq");
+		drawEq(g, font, player, X + 4, eqY + HEADER_H + 3);
+
 		// Prawa kolumna: cooldown, efekty, klawisze
 		int y = ROW_Y;
 		int cdH = 30;
@@ -119,6 +125,39 @@ public final class ZaAsHud {
 				g.renderItem(stack, px, sy);
 				g.renderItemDecorations(font, stack, px, sy);
 			}
+		}
+	}
+
+	/** Ekwipunek (3x9) oraz zbroja i druga ręka z wytrzymałością w procentach. */
+	private static void drawEq(GuiGraphics g, Font font, LocalPlayer player, int sx, int sy) {
+		for (int i = 0; i < 27; i++) {
+			// sloty 0-8 to hotbar, więc ekwipunek zaczyna się od 9
+			drawSlot(g, font, player.getInventory().getItem(9 + i), sx + (i % 9) * 18, sy + (i / 9) * 18);
+		}
+
+		EquipmentSlot[] slots = {
+				EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND
+		};
+		int rowY = sy + 3 * 18 + 4;
+		int cellW = 32;
+		for (int i = 0; i < slots.length; i++) {
+			ItemStack stack = player.getItemBySlot(slots[i]);
+			int cx = sx + i * cellW;
+			drawSlot(g, font, stack, cx + 8, rowY);
+			if (!stack.isEmpty() && stack.isDamageableItem()) {
+				int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
+				String text = percent + "%";
+				int color = percent <= 20 ? ACCENT : TEXT;
+				g.drawString(font, text, cx + (cellW - font.width(text)) / 2, rowY + 17, color, false);
+			}
+		}
+	}
+
+	private static void drawSlot(GuiGraphics g, Font font, ItemStack stack, int x, int y) {
+		g.fill(x, y, x + 16, y + 16, SLOT_BG);
+		if (!stack.isEmpty()) {
+			g.renderItem(stack, x, y);
+			g.renderItemDecorations(font, stack, x, y);
 		}
 	}
 
