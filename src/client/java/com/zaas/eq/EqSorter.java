@@ -12,11 +12,15 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Układa prawdziwe eq według wzoru, jedno kliknięcie na tick. */
+/** Układa prawdziwe eq według wzoru, jedno kliknięcie co kilka ticków. */
 public final class EqSorter {
 	/** Numer "przycisku" przy zamianie z drugą ręką. */
 	private static final int OFFHAND_BUTTON = 40;
 
+	/** Odstęp między kliknięciami: 3 ticki = 0,15 s. Większa liczba = wolniej. */
+	private static final int DELAY_TICKS = 3;
+
+	private int wait;
 	private final EqLayout layout;
 	private final Deque<Integer> targets = new ArrayDeque<>();
 	private final Deque<Click> clicks = new ArrayDeque<>();
@@ -39,6 +43,7 @@ public final class EqSorter {
 			return;
 		}
 		done.clear();
+		wait = 0;
 		// najpierw hotbar i druga ręka, potem plecak
 		for (int slot = EqLayout.HOTBAR; slot <= EqLayout.OFFHAND; slot++) {
 			addTarget(slot);
@@ -65,11 +70,16 @@ public final class EqSorter {
 			clicks.clear();
 			return;
 		}
+		if (wait > 0) {
+			wait--;
+			return;
+		}
 		while (clicks.isEmpty() && !targets.isEmpty()) {
 			plan(player.inventoryMenu, targets.poll());
 		}
 		Click click = clicks.poll();
 		if (click != null) {
+			wait = DELAY_TICKS - 1;
 			client.gameMode.handleInventoryMouseClick(
 					player.inventoryMenu.containerId, click.slot(), click.button(), ClickType.SWAP, player);
 		}
